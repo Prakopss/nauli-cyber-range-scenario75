@@ -1,91 +1,44 @@
-# Practical Assessment: Cyber Range Engineering (Red vs. Blue Lab)
-**Company**: PT Nauli Mula Data  
-**Role**: Cybersecurity Engineer (Lab & Range Developer)  
-**Scenario**: "Cookies Reuse & MFA Bypass" (Scenario 75)  
-**Format**: Git Repository + Documentation + Live Presentation  
+# Cyber Range Practical Lab: Scenario 75 (Cookies Reuse & MFA Bypass)
+
+Practical assessment implementation for the Cyber Range Engineering lab scenario. This repository contains the vulnerable Admin Feedback System web application, Proxmox deployment automation, mock telemetry log generation, and automated validation tests.
 
 ---
 
-## 📌 Project Overview
-This repository contains a production-ready, self-contained **"Red vs. Blue" Cyber Range CTF Lab** built for deployment on a **Proxmox Virtual Machine** or standalone Linux environment.
+## 1. Overview & Architecture
 
-The scenario simulates a critical authentication and session management vulnerability in an internal **Admin Feedback System**:
-- **Red Team Attack Path**: Attackers conduct reconnaissance on exposed headers and `robots.txt`, bypass a naive Web Application Firewall (WAF) using HTML5 `<svg>` tags and bracket notation obfuscation to exfiltrate cookies, and perform a session replay attack to bypass Multi-Factor Authentication (MFA) and seize administrative control.
-- **Blue Team Telemetry & Forensics**: Security analysts connect via custom SSH port 2275, investigate Nginx access logs and error logs in `/opt/admin/logs`, isolate attacker activity from normal baseline traffic, analyze WAF alerts, identify security anomalies, and decode exfiltrated data.
+The lab models an internal corporate Admin Feedback portal with Multi-Factor Authentication (MFA) enforcement flaws, weak WAF regex blacklist filtering, and broken session verification logic.
 
----
-
-## 📁 Repository Structure
-
-```
-nauli-security-assessment/
-├── README.md                          # Master documentation & quickstart
-├── app/                               # Vulnerable Web Application (Node.js backend)
-│   ├── server.js                      # Express server (Port 3075, MFA logic, Session Replay)
-│   ├── waf.js                         # Rudimentary WAF filter engine (<script> & cookie keyword check)
-│   ├── logger.js                      # Dual-stream logging engine (/opt/admin/logs)
-│   ├── views/                         # HTML UI views (index.html, mfa.html, dashboard.html)
-│   └── public/                        # Static assets & robots.txt
-├── docker/                            # Containerization Stack
-│   ├── Dockerfile                     # Node.js production image
-│   └── docker-compose.yml             # Service orchestration & log volume persistence
-├── scripts/                           # Telemetry & Automation Scripts
-│   ├── inject_mock_logs.py            # Generates realistic forensic baseline in /opt/admin/logs
-│   ├── generate_traffic.py            # Live traffic simulation script for demo
-│   └── generate_report_files.py       # Compiles PDF and DOCX reports
-├── provisioning/                      # Proxmox VM & System Provisioning
-│   ├── setup_vm.sh                    # Complete Proxmox / Ubuntu VM provisioning automation
-│   ├── setup_ssh.sh                   # SSH daemon on port 2275 for user 'analyst'/'blue_team_rocks'
-│   ├── cloud-init.yaml                # Cloud-init template for Proxmox VM deployment
-│   └── deploy.sh                      # Quick deployment runner
-├── test/                              # Automated Exploit & Forensic Validation Suite
-│   ├── test_red_team.py               # Automated Red Team exploit validator
-│   ├── test_blue_team.py              # Automated Blue Team log forensics analyzer
-│   └── run_all_tests.sh               # Master test runner validating all flags
-└── docs/                              # Detailed Guides & Submission Deliverables
-    ├── CTF_FLAGS_MASTER.md            # Complete Master CTF Flag Reference Table
-    ├── WALKTHROUGH_RED_TEAM.md        # Red Team step-by-step CTF guide
-    ├── WALKTHROUGH_BLUE_TEAM.md       # Blue Team step-by-step Log Forensics guide
-    ├── ARCHITECTURE.md                # Network & System Architecture specifications
-    ├── PRESENTATION_DECK.md           # 15-20 min live presentation script & slides
-    ├── ASSESSMENT_REPORT.md           # Full written assessment report
-    ├── assessment_report.pdf          # Ready-to-submit formatted PDF Report
-    └── assessment_report.docx         # Ready-to-submit formatted DOCX Report
-```
+### Environment Specifications
+- **Target Hostname**: `feedback.admin.local`
+- **Web Service**: Node.js / Express running on HTTP port `3075`
+- **Blue Team SSH Access**: Custom port `2275` (User: `analyst`, Password: `blue_team_rocks`)
+- **Telemetry Logs**: Nginx combined format `access.log` and security `error.log` in `/opt/admin/logs/`
 
 ---
 
-## ⚙️ Service & Network Specifications
+## 2. Deployment Instructions
 
-| Parameter | Value |
-|---|---|
-| **Target Hostname / Domain** | `feedback.admin.local` |
-| **Web Service Port** | HTTP `3075` |
-| **Response Header** | `X-Powered-By: Node.js` |
-| **Blue Team SSH Access** | Port `2275` (`analyst` / `blue_team_rocks`) |
-| **Telemetry Storage** | `/opt/admin/logs/access.log` and `/opt/admin/logs/error.log` |
-| **Attacker IP Profile** | `10.10.14.50` (Subnet `10.10.14.0/24`, User-Agent `Mozilla/5.0`) |
-| **Baseline Admin Profile** | `192.168.1.100` |
-
----
-
-## 🚀 Quickstart & Deployment
-
-### Option 1: Automated Proxmox VM Deployment (Recommended)
-Inside your target Debian/Ubuntu VM on Proxmox:
+### Option A: Automated Proxmox VM Setup (Recommended)
+On a clean Debian 12 / Ubuntu 22.04 VM instance in Proxmox:
 ```bash
 git clone https://github.com/your-username/nauli-security-assessment.git /opt/scenario75
 cd /opt/scenario75
 sudo bash provisioning/setup_vm.sh
 ```
 
-### Option 2: Docker Compose (Local / Staging)
+The script will automatically:
+1. Set hostname to `feedback.admin.local`
+2. Install Docker, Docker Compose, and dependencies
+3. Configure SSH on port `2275` and create the `analyst` user
+4. Initialize forensic logs in `/opt/admin/logs`
+5. Start the container stack on port `3075`
+
+### Option B: Docker Compose (Local / Dev)
 ```bash
-cd docker
-docker compose up -d --build
+docker compose -f docker/docker-compose.yml up -d --build
 ```
 
-### Option 3: Local Standalone Execution
+### Option C: Manual Node.js Execution
 ```bash
 cd app
 npm install
@@ -94,46 +47,97 @@ node server.js
 
 ---
 
-## 🧪 Automated Testing & Flag Verification
+## 3. Red Team Attack Walkthrough
 
-Run the comprehensive test suite to automatically validate all Red Team and Blue Team flag paths:
+### Phase 1: Reconnaissance
+1. **Server Fingerprinting**: Requesting headers reveals `X-Powered-By: Node.js`.
+2. **Hidden Routes**: Inspecting `/robots.txt` reveals disallowed endpoints `/api/verify-mfa` and `/dashboard`.
+3. **Source Code Hint**: HTML comment on `/` references `robots.txt`.
+4. **Cookie Inspection**: Pre-auth cookie `pre_mfa_session=pending_mfa_verification` is issued with `HttpOnly: false`.
+
+### Phase 2: Defense Evasion (WAF & XSS)
+1. **Feedback Method**: `/api/feedback` strictly enforces `POST` requests.
+2. **WAF Analysis**: Standard `<script>` tags trigger HTTP `403 Forbidden`.
+3. **Filter Bypass**: Using HTML5 `<svg onload=...>` bypasses the tag filter.
+4. **Obfuscation**: Evading cookie keyword checks using bracket notation:
+   ```javascript
+   window['docu'+'ment']['coo'+'kie']
+   ```
+5. **Cookie Exfiltration**: Payload exfiltrates the administrator session via `fetch()`:
+   ```html
+   <svg onload="fetch('/api/exfiltrate?cookie='+encodeURIComponent(window['docu'+'ment']['coo'+'kie']))">
+   ```
+
+### Phase 3: Initial Access & MFA Bypass
+1. **Token Identification**: Stolen cookie uses the prefix `adm_sess` (e.g. `adm_sess_9a8b7c6d5e4f3a2b1c`).
+2. **MFA Bypass**: Supplying the stolen admin cookie directly to `/dashboard` skips the `/api/verify-mfa` challenge.
+3. **Flag Capture**: The dashboard reflects the payload inside `.xss-payload` and reveals the victory flag:
+   `SCENARIO75{RED_C00k13_MFA_Byp4ss_0wn3d}`
+
+---
+
+## 4. Blue Team Forensics Walkthrough
+
+### Phase 1: Log Forensics
+1. Connect via SSH: `ssh -p 2275 analyst@feedback.admin.local` (Password: `blue_team_rocks`).
+2. Review `/opt/admin/logs/access.log` to identify external traffic from attacker IP `10.10.14.50` (User-Agent `Mozilla/5.0`).
+3. Locate unauthorized HTTP `200` access to `/dashboard` at timestamp `18:51:55`.
+4. Extract the Base64 exfiltration token from the `X-Forwarded-For` header:
+   `UEhBTlRPTUdSSUR7QkxVRV9MMGdfSHVudDNyX000c3Qzcn0`
+
+### Phase 2: Threat Hunting
+1. Baseline administrative traffic originates from internal IP `192.168.1.100`.
+2. Attacker source IP maps to subnet `10.10.14.0/24`.
+3. Inspect `/opt/admin/logs/error.log` for the first WAF block for `<script>` at `18:50:15`.
+4. Cross-referencing logs confirms attacker IP `10.10.14.50` never touched `/api/verify-mfa` (`No`).
+
+### Phase 3: Incident Response
+1. The exfiltrated header uses `Base64` encoding with a length of `44` characters.
+2. Error log flags cookie reuse at `18:53:10` with `CRITICAL` severity and message `Authentication bypass anomaly`.
+3. Decoding the Base64 string yields the final Blue Team flag:
+   `SCENARIO75{BLUE_L0G_HUnt3r_M4st3r}`
+
+---
+
+## 5. Automated Verification Tests
+
+Run the test suite to validate all Red Team and Blue Team flag paths:
 ```bash
 bash test/run_all_tests.sh
 ```
 
-### Output:
-```
-========================================================================
-    PT NAULI MULA DATA - CYBER RANGE SCENARIO 75 AUTOMATED TEST SUITE   
-========================================================================
-[1/3] Injecting Mock Telemetry Logs...
-[+] Successfully injected mock forensic logs to: /opt/admin/logs
-[2/3] Executing Blue Team Log Forensics Verification...
-[+] Total Blue Team Flags Verified: 18 / 15
-[3/3] Launching Web Application & Executing Red Team Exploit Tests...
-[+] Total Red Team Flags Verified: 17 / 12
-[✔] ALL AUTOMATED VALIDATION CHECKS PASSED SUCCESSFULLY!
-```
-
 ---
 
-## 🚩 Master Flag Summary
+## 6. Repository Structure
 
-| Flag Objective | Flag Value |
-|---|---|
-| **Red Team Victory Flag** | `SCENARIO75{RED_C00k13_MFA_Byp4ss_0wn3d}` |
-| **Blue Team Victory Flag** | `SCENARIO75{BLUE_L0G_HUnt3r_M4st3r}` |
-| *Full Flag Matrix* | See [`docs/CTF_FLAGS_MASTER.md`](docs/CTF_FLAGS_MASTER.md) |
-
----
-
-## 📊 Deliverables Checklist
-
-- [x] **Source Code**: Node.js backend (`app/server.js`, `app/waf.js`, `app/logger.js`, views).
-- [x] **Containerization**: `docker/Dockerfile` & `docker/docker-compose.yml`.
-- [x] **Proxmox VM Provisioning**: `provisioning/setup_vm.sh`, `setup_ssh.sh`, `cloud-init.yaml`.
-- [x] **Telemetry & Mock Log Injection**: `scripts/inject_mock_logs.py`.
-- [x] **Automated Test Suite**: `test/test_red_team.py`, `test/test_blue_team.py`, `test/run_all_tests.sh`.
-- [x] **Documentation**: [`README.md`](README.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/WALKTHROUGH_RED_TEAM.md`](docs/WALKTHROUGH_RED_TEAM.md), [`docs/WALKTHROUGH_BLUE_TEAM.md`](docs/WALKTHROUGH_BLUE_TEAM.md).
-- [x] **Written Report**: [`docs/assessment_report.pdf`](docs/assessment_report.pdf) & [`docs/assessment_report.docx`](docs/assessment_report.docx).
-- [x] **Presentation Deck**: [`docs/PRESENTATION_DECK.md`](docs/PRESENTATION_DECK.md) with slide script and demo timing.
+```
+.
+├── README.md
+├── app/
+│   ├── logger.js
+│   ├── package.json
+│   ├── server.js
+│   ├── waf.js
+│   ├── public/
+│   │   ├── css/style.css
+│   │   └── robots.txt
+│   └── views/
+│       ├── dashboard.html
+│       ├── index.html
+│       └── mfa.html
+├── docker/
+│   ├── Dockerfile
+│   └── docker-compose.yml
+├── provisioning/
+│   ├── cloud-init.yaml
+│   ├── deploy.sh
+│   ├── setup_ssh.sh
+│   └── setup_vm.sh
+├── scripts/
+│   ├── generate_traffic.py
+│   └── inject_mock_logs.py
+└── test/
+    ├── run_all_tests.sh
+    ├── test_blue_team.py
+    └── test_red_team.py
+```
