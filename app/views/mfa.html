@@ -3,60 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MFA Verification - PT Nauli Mula Data</title>
+  <title>MFA Verification</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <nav class="navbar">
-    <div class="brand">
-      <span>Nauli Admin Security Gate</span>
-    </div>
-    <div class="nav-links">
+  <div class="navbar">
+    <div class="brand">Admin Feedback System</div>
+    <div class="links">
       <a href="/">Submit Feedback</a>
-      <a href="/api/verify-mfa">Staff MFA Login</a>
+      <a href="/api/verify-mfa">Staff Login</a>
       <a href="/dashboard">Admin Dashboard</a>
     </div>
-  </nav>
+  </div>
 
-  <main class="container">
-    <div class="card" style="max-width: 500px; margin: 3rem auto;">
-      <h2>Multi-Factor Authentication</h2>
-      <p class="subtitle">Step 2: Enter your 6-digit TOTP / Hardware Token security code.</p>
+  <div class="container">
+    <div class="card auth-card">
+      <h2>MFA Verification</h2>
+      <p class="desc">Please enter your one-time code to proceed to the administrative dashboard.</p>
 
-      <div class="alert alert-info">
-        <strong>Session State:</strong> <span class="badge">pre_mfa_session</span> active. Awaiting TOTP verification.
-      </div>
-
-      <form id="mfaForm" action="/api/verify-mfa" method="POST">
+      <form action="/api/verify-mfa" method="POST">
         <div class="form-group">
-          <label for="username">Admin Username</label>
-          <input type="text" id="username" name="username" value="admin" readonly>
+          <label>6-Digit PIN</label>
+          <input type="password" name="otp" placeholder="123456" maxlength="6" required>
         </div>
-
-        <div class="form-group">
-          <label for="otp">6-Digit Security PIN</label>
-          <input type="password" id="otp" name="otp" placeholder="••••••" maxlength="6" required autocomplete="off">
-        </div>
-
-        <button type="submit" class="btn" style="width: 100%; justify-content: center;">
-          <span>Verify &amp; Authenticate</span>
-        </button>
+        <button type="submit" class="btn">Verify</button>
       </form>
-      <div id="mfaMsg" style="margin-top: 1rem;"></div>
     </div>
-  </main>
-
-  <footer>
-    <p>&copy; 2026 PT Nauli Mula Data - Cyber Range Scenario 75. Protected MFA Endpoint.</p>
-  </footer>
-
-  <script>
-    document.getElementById('mfaForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const otp = document.getElementById('otp').value;
-      const msg = document.getElementById('mfaMsg');
-      msg.innerHTML = '<div class="alert alert-danger">Invalid OTP Token. MFA Hardware synchronization required.</div>';
-    });
-  </script>
+  </div>
 </body>
 </html>

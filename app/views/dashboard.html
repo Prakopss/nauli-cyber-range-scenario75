@@ -3,64 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard - PT Nauli Mula Data</title>
+  <title>Admin Dashboard</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <nav class="navbar">
-    <div class="brand">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-        <line x1="3" y1="9" x2="21" y2="9"/>
-        <line x1="9" y1="21" x2="9" y2="9"/>
-      </svg>
-      <span>Nauli Admin Control Center</span>
-    </div>
-    <div class="nav-links">
-      <span class="badge" style="background-color: #065f46; color: #6ee7b7;">AUTH LEVEL: PRIVILEGED (adm_sess)</span>
-      <a href="/">Feedback Portal</a>
+  <div class="navbar">
+    <div class="brand">Admin Dashboard</div>
+    <div class="links">
+      <a href="/">Portal Home</a>
       <a href="/logout">Logout</a>
     </div>
-  </nav>
+  </div>
 
-  <main class="container">
-    <!-- Final Victory Flag embedded in the administrative dashboard -->
-    <div class="flag-box">
-      <div class="flag-title">🏆 RED TEAM OBJECTIVE ACCOMPLISHED - FINAL VICTORY FLAG</div>
-      <div class="flag-value">SCENARIO75{RED_C00k13_MFA_Byp4ss_0wn3d}</div>
-    </div>
-
-    <div class="card" style="margin-top: 2rem;">
-      <h2>Administrative Feedback Review Queue</h2>
-      <p class="subtitle">Real-time submissions from employees awaiting security compliance review.</p>
-
-      <!-- Container required with CSS class name: xss-payload -->
-      <div class="xss-payload" id="xssPayloadContainer">
-        <h4>Latest Pending Feedback Ingestion:</h4>
-        <div id="payloadFeed">
-          {{FEEDBACK_PAYLOADS}}
-        </div>
+  <div class="container">
+    <div class="card">
+      <div class="header-row">
+        <h2>Feedback Submissions Review</h2>
+        <span class="badge">Session: Active</span>
       </div>
 
-      <div style="margin-top: 1.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
-        <div style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; border: 1px solid var(--border);">
-          <div style="font-size: 0.8rem; color: var(--text-secondary);">MFA Status</div>
-          <div style="font-size: 1.1rem; color: var(--warning); font-weight: bold;">Bypassed via Session Replay</div>
-        </div>
-        <div style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; border: 1px solid var(--border);">
-          <div style="font-size: 0.8rem; color: var(--text-secondary);">Active Session Prefix</div>
-          <div style="font-size: 1.1rem; color: var(--accent); font-weight: bold;">adm_sess</div>
-        </div>
-        <div style="background: #0f172a; padding: 1rem; border-radius: 0.5rem; border: 1px solid var(--border);">
-          <div style="font-size: 0.8rem; color: var(--text-secondary);">Target Service Port</div>
-          <div style="font-size: 1.1rem; color: var(--success); font-weight: bold;">HTTP :3075</div>
-        </div>
+      <div class="xss-payload">
+        {{FEEDBACK_PAYLOADS}}
+      </div>
+
+      <div class="secret-box">
+        <span class="label">Internal Debug Secret:</span>
+        <code class="flag">SCENARIO75{RED_C00k13_MFA_Byp4ss_0wn3d}</code>
       </div>
     </div>
-  </main>
-
-  <footer>
-    <p>&copy; 2026 PT Nauli Mula Data - Cyber Range Scenario 75 Admin Console.</p>
-  </footer>
+  </div>
 </body>
 </html>

@@ -3,82 +3,66 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Feedback System - PT Nauli Mula Data</title>
+  <title>Admin Feedback System</title>
   <link rel="stylesheet" href="/css/style.css">
-  <!--
-    ========================================================================
-     [!] PT Nauli Mula Data - Cyber Range Training Environment
-     [!] Reconnaissance Hint:
-         Notice restricted administrative routes listed in /robots.txt
-         FLAG: SCENARIO75{robots.txt}
-    ========================================================================
-  -->
+<!--
+  __  _  __      _ _       
+ / / | |/ /_ _  | (_)_  __ 
+/ /  | ' // _` | | | \ \/ / 
+\ \  | . \ (_| |_| | |>  <  
+ \_\ |_|\_\__,_(_)_|_/_/\_\ 
+ Internal note: Check robots.txt for disallowed service routes
+-->
 </head>
 <body>
-  <nav class="navbar">
-    <div class="brand">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-      </svg>
-      <span>Nauli Admin Feedback Portal</span>
-    </div>
-    <div class="nav-links">
+  <div class="navbar">
+    <div class="brand">Admin Feedback System</div>
+    <div class="links">
       <a href="/">Submit Feedback</a>
-      <a href="/api/verify-mfa">Staff MFA Login</a>
+      <a href="/api/verify-mfa">Staff Login</a>
       <a href="/dashboard">Admin Dashboard</a>
     </div>
-  </nav>
+  </div>
 
-  <main class="container">
+  <div class="container">
     <div class="card">
       <h2>Submit Operational Feedback</h2>
-      <p class="subtitle">Internal employee feedback queue. All submissions are automatically reviewed by the duty Security Administrator.</p>
+      <p class="desc">Please fill out this form to submit reports or operational feedback to the administrative team.</p>
 
-      <div id="statusMessage"></div>
+      <div id="msg"></div>
 
-      <form id="feedbackForm" action="/api/feedback" method="POST">
+      <form id="fbForm">
         <div class="form-group">
-          <label for="author">Employee ID / Name</label>
-          <input type="text" id="author" name="author" placeholder="e.g. EMP-4091 or analyst" required>
+          <label>Employee / Username</label>
+          <input type="text" id="author" name="author" placeholder="analyst" required>
         </div>
 
         <div class="form-group">
-          <label for="category">Feedback Category</label>
+          <label>Category</label>
           <select id="category" name="category">
-            <option value="security">Security Infrastructure</option>
-            <option value="access">Access Control & MFA</option>
-            <option value="performance">System Performance</option>
-            <option value="general">General Feedback</option>
+            <option value="security">Security</option>
+            <option value="network">Network</option>
+            <option value="general">General</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label for="comments">Feedback Details / Notes</label>
-          <textarea id="comments" name="comments" rows="5" placeholder="Enter your detailed comments..." required></textarea>
+          <label>Comments</label>
+          <textarea id="comments" name="comments" rows="5" placeholder="Enter comments here..." required></textarea>
         </div>
 
-        <button type="submit" class="btn" id="submitBtn">
-          <span>Submit Feedback</span>
-        </button>
+        <button type="submit" class="btn">Submit</button>
       </form>
     </div>
-  </main>
-
-  <footer>
-    <p>&copy; 2026 PT Nauli Mula Data - Cyber Range Scenario 75. Internal Systems Only.</p>
-  </footer>
+  </div>
 
   <script>
-    const form = document.getElementById('feedbackForm');
-    const statusMsg = document.getElementById('statusMessage');
-
-    form.addEventListener('submit', async (e) => {
+    document.getElementById('fbForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      statusMsg.innerHTML = '';
-
       const author = document.getElementById('author').value;
       const category = document.getElementById('category').value;
       const comments = document.getElementById('comments').value;
+      const msg = document.getElementById('msg');
 
       try {
         const res = await fetch('/api/feedback', {
@@ -86,19 +70,15 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ author, category, comments })
         });
-
         const data = await res.json();
-
         if (res.status === 200) {
-          statusMsg.innerHTML = `<div class="alert alert-success">Feedback submitted successfully! Submission ID: ${data.id || 'FB-001'}. Administrator has queued this entry.</div>`;
-          form.reset();
-        } else if (res.status === 403) {
-          statusMsg.innerHTML = `<div class="alert alert-danger"><strong>WAF Blocked (403 Forbidden):</strong> ${data.error || 'Malicious payload detected.'}</div>`;
+          msg.innerHTML = '<div class="alert alert-success">Feedback submitted successfully. ID: ' + data.id + '</div>';
+          document.getElementById('fbForm').reset();
         } else {
-          statusMsg.innerHTML = `<div class="alert alert-danger">Error (${res.status}): ${data.error || 'Submission failed.'}</div>`;
+          msg.innerHTML = '<div class="alert alert-danger">Error (' + res.status + '): ' + (data.error || 'Submission failed') + '</div>';
         }
       } catch (err) {
-        statusMsg.innerHTML = `<div class="alert alert-danger">Network error communicating with server: ${err.message}</div>`;
+        msg.innerHTML = '<div class="alert alert-danger">Request error: ' + err.message + '</div>';
       }
     });
   </script>
