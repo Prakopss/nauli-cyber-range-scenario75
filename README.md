@@ -21,7 +21,7 @@ The lab models an internal corporate Admin Feedback portal with Multi-Factor Aut
 ### Option A: Automated Proxmox VM Setup (Recommended)
 On a clean Debian 12 / Ubuntu 22.04 VM instance in Proxmox:
 ```bash
-git clone https://github.com/your-username/nauli-security-assessment.git /opt/scenario75
+git clone https://github.com/Prakopss/nauli-cyber-range-scenario75.git /opt/scenario75
 cd /opt/scenario75
 sudo bash provisioning/setup_vm.sh
 ```

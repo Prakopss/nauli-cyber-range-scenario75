@@ -35,6 +35,6 @@ runcmd:
   - mkdir -p /opt/admin/logs
   - chown -R analyst:analyst /opt/admin/logs
   - chmod -R 775 /opt/admin/logs
-  - cd /opt && git clone https://github.com/your-username/nauli-security-assessment.git /opt/scenario75 || true
+  - cd /opt && git clone https://github.com/Prakopss/nauli-cyber-range-scenario75.git /opt/scenario75 || true
   - python3 /opt/scenario75/scripts/inject_mock_logs.py --dir /opt/admin/logs || true
   - cd /opt/scenario75 && docker-compose -f docker/docker-compose.yml up -d || true
