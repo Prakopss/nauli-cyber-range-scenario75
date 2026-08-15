@@ -1,0 +1,40 @@
+#cloud-config
+# ==============================================================================
+# Proxmox Cloud-Init Template for Scenario 75 Cyber Range
+# ==============================================================================
+hostname: feedback.admin.local
+fqdn: feedback.admin.local
+manage_etc_hosts: true
+
+users:
+  - name: analyst
+    gecos: Blue Team Security Analyst
+    primary_group: analyst
+    groups: [sudo, docker]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    passwd: "$6$rounds=4096$rounds$mI6G2D7mR1uQ4K2t$3hRk0D6z4mXm8K0fVp7e8K0fVp7e8K0fVp7e8K0fVp7e8K0fVp7e8K0fVp7e8K0fVp7e8K0fVp7e8K0fVp7e8/" # blue_team_rocks
+
+package_update: true
+package_upgrade: false
+
+packages:
+  - curl
+  - git
+  - python3
+  - docker.io
+  - docker-compose
+  - openssh-server
+
+runcmd:
+  - echo "Port 2275" >> /etc/ssh/sshd_config
+  - echo "Port 22" >> /etc/ssh/sshd_config
+  - echo "PasswordAuthentication yes" >> /etc/ssh/sshd_config
+  - systemctl restart sshd
+  - mkdir -p /opt/admin/logs
+  - chown -R analyst:analyst /opt/admin/logs
+  - chmod -R 775 /opt/admin/logs
+  - cd /opt && git clone https://github.com/your-username/nauli-security-assessment.git /opt/scenario75 || true
+  - python3 /opt/scenario75/scripts/inject_mock_logs.py --dir /opt/admin/logs || true
+  - cd /opt/scenario75 && docker-compose -f docker/docker-compose.yml up -d || true

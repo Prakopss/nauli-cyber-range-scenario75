@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Feedback System - PT Nauli Mula Data</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <!--
+    ========================================================================
+     [!] PT Nauli Mula Data - Cyber Range Training Environment
+     [!] Reconnaissance Hint:
+         Notice restricted administrative routes listed in /robots.txt
+         FLAG: SCENARIO75{robots.txt}
+    ========================================================================
+  -->
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+      <span>Nauli Admin Feedback Portal</span>
+    </div>
+    <div class="nav-links">
+      <a href="/">Submit Feedback</a>
+      <a href="/api/verify-mfa">Staff MFA Login</a>
+      <a href="/dashboard">Admin Dashboard</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="card">
+      <h2>Submit Operational Feedback</h2>
+      <p class="subtitle">Internal employee feedback queue. All submissions are automatically reviewed by the duty Security Administrator.</p>
+
+      <div id="statusMessage"></div>
+
+      <form id="feedbackForm" action="/api/feedback" method="POST">
+        <div class="form-group">
+          <label for="author">Employee ID / Name</label>
+          <input type="text" id="author" name="author" placeholder="e.g. EMP-4091 or analyst" required>
+        </div>
+
+        <div class="form-group">
+          <label for="category">Feedback Category</label>
+          <select id="category" name="category">
+            <option value="security">Security Infrastructure</option>
+            <option value="access">Access Control & MFA</option>
+            <option value="performance">System Performance</option>
+            <option value="general">General Feedback</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="comments">Feedback Details / Notes</label>
+          <textarea id="comments" name="comments" rows="5" placeholder="Enter your detailed comments..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn" id="submitBtn">
+          <span>Submit Feedback</span>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 PT Nauli Mula Data - Cyber Range Scenario 75. Internal Systems Only.</p>
+  </footer>
+
+  <script>
+    const form = document.getElementById('feedbackForm');
+    const statusMsg = document.getElementById('statusMessage');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusMsg.innerHTML = '';
+
+      const author = document.getElementById('author').value;
+      const category = document.getElementById('category').value;
+      const comments = document.getElementById('comments').value;
+
+      try {
+        const res = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ author, category, comments })
+        });
+
+        const data = await res.json();
+
+        if (res.status === 200) {
+          statusMsg.innerHTML = `<div class="alert alert-success">Feedback submitted successfully! Submission ID: ${data.id || 'FB-001'}. Administrator has queued this entry.</div>`;
+          form.reset();
+        } else if (res.status === 403) {
+          statusMsg.innerHTML = `<div class="alert alert-danger"><strong>WAF Blocked (403 Forbidden):</strong> ${data.error || 'Malicious payload detected.'}</div>`;
+        } else {
+          statusMsg.innerHTML = `<div class="alert alert-danger">Error (${res.status}): ${data.error || 'Submission failed.'}</div>`;
+        }
+      } catch (err) {
+        statusMsg.innerHTML = `<div class="alert alert-danger">Network error communicating with server: ${err.message}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

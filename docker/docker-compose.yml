@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # Vulnerable Admin Feedback Application
+  feedback-app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: nauli-feedback-portal
+    restart: always
+    ports:
+      - "3075:3075"
+    environment:
+      - PORT=3075
+      - LOG_DIR=/opt/admin/logs
+    volumes:
+      - /opt/admin/logs:/opt/admin/logs
+    networks:
+      range_net:
+        aliases:
+          - feedback.admin.local
+
+  # Log Injector & Telemetry Initializer
+  log-initializer:
+    image: python:3.11-alpine
+    container_name: nauli-log-initializer
+    restart: "no"
+    volumes:
+      - /opt/admin/logs:/opt/admin/logs
+      - ../scripts:/scripts:ro
+    command: >
+      sh -c "python3 /scripts/inject_mock_logs.py --dir /opt/admin/logs && echo '[+] Initial telemetry injected successfully.'"
+    depends_on:
+      - feedback-app
+    networks:
+      - range_net
+
+networks:
+  range_net:
+    driver: bridge

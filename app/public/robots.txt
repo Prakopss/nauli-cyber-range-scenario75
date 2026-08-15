@@ -1,0 +1,11 @@
+# ==========================================
+# PT Nauli Mula Data - Internal Service Map
+# ==========================================
+User-agent: *
+Disallow: /api/verify-mfa
+Disallow: /dashboard
+
+# Security Note: Administrative paths and MFA verification endpoints are strictly prohibited.
+# Flags:
+# SCENARIO75{/api/verify-mfa}
+# SCENARIO75{/dashboard}
